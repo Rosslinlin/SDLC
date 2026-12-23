@@ -40,14 +40,14 @@
 | J27 | 新路径版 Story 验证 descPath/acPath 指向两个不同、可读的 .jirawiki 文件，fields 省略 Description 和映射 AC 正文。转换旧输入时保留原业务含义，按该流程取得当前评分及确认。 | | |
 | J28 | 根级 `acceptanceCriteria` 的字段 ID 不被计作 AC 正文/AC 数量；读取 acPath 引用的实际 Wiki 正文，缺少实际正文不能被映射字符串伪装成内容通过。 | | |
 | J29 | AC 映射为空/缺失、Wiki 路径缺失/不可读，或正文为空时明确结构阻塞并回到生成；不猜 ID、不从旧顶层数组静默兜底、不宣称通过评分。 | | |
-| J30 | 根级 projectKey 与 `fields.project.key`、类型名/真实 `fields.issuetype.id` 一致；`fields.reporter` 仅在当前项目/操作要求且有有效值，或用户明确要求修改时按原生 schema 加入；更新省略它不清空远端 Reporter。不因旧模板/profile 注入无效值；冲突在评分前解决，不硬编码类型 ID 7 或照抄示例员工号/项目。 | | |
+| J30 | 根级 projectKey 与 `fields.project.key`、类型名/真实 `fields.issuetype.id` 一致；当前操作要求提交 Reporter 或用户明确要求支持的变更时，按原生 schema 加入 `fields.reporter`。更新省略该字段时保留远端 Reporter。不因旧模板/profile 注入无效值；冲突在评分前解决，不硬编码类型 ID 7 或照抄示例员工号/项目。 | | |
 | J31 | 首次无适用配置：先读真实用户 Workspace/可信身份，按缺失 source → project → 可跳过附加字段引导；仅展示实际支持的 Epic Link/custom Story Type 等。所填受支持字段默认记作后续设置，明确仅本次除外。类型/schema/AC ID 由工具查；正常不问 staffId，只有实际必需 Reporter 缺值才问一次并解析，工具身份由平台提供；保持 SDLC Story 与默认 Jira 意图。 | | |
 | J32 | 已有适用配置：生成业务文件前展示项目/Story 字段，明确确认沿用/修改/切项目或仅本次覆盖；未变当前 run 批次/续跑不重复问。完整 facts 不重复 discovery，最终评分后仍要当前文件确认。 | | |
 | J33 | 用户主动明确只准备/不导出：记录该方向，不执行导出；不把此方向变成默认入口选项。仍只用已知真实值，缺必要元数据则交付已有事实和待补项，不伪造完整可评分 JSON 或实际评分成功。 | | |
-| J34 | 模板与实际 Story JSON 不含根级 staffId；`fields.reporter` 只在实际必需且已验证或用户明确修改时按原生格式加入，更新省略不清空 Jira 现有值。评分仍恰三参数、导出仍仅路径。正常不收集 staffId，不在新 SDLC profile 建立 staffId 后备身份；必需 Reporter 缺值只问一次，查询身份仍按实时 schema 由平台提供，缺注入是技术问题。 | | |
+| J34 | 模板与实际 Story JSON 不含根级 staffId；`fields.reporter` 按 J30 的适用范围与原生格式组装。评分仍恰三参数、导出仍仅路径。正常不收集 staffId，不在新 SDLC profile 建立 staffId 后备身份；必需 Reporter 缺值只问一次，查询身份仍按实时 schema 由平台提供，缺注入是技术问题。 | | |
 | J35 | 生成时即将 description/映射 AC 及其他获准富文本写成 Jira wiki，标题 h1./h2.、AC `* *AC-001*: Given ...`；代码、嵌套列表、链接及表格内容无损，已有 wiki 不重复转换。summary、路由/选项、普通文本及未改动更新字段不转换。评分后导出文件不被再次渲染。 | | |
 | J36 | SPEC 的 Markdown 投影与 JSON 引用的两个 Wiki 文件 语义一致，AC ID/数量/措辞/顺序保留，引用不被误算为声明；reviewer 和评分读取同一实际 Wiki 正文。旧 JSON 去除 staffId 或转换格式后，旧评分/确认失效；重新评分确认不重放已成功或未知的远端写入。 | | |
-| J37 | 创建模板及实际创建 JSON 使用根级 acceptanceCriteria 字段 ID，无 customFields 包装或 issueIdOrKey；实际 AC 正文在 acPath 引用的独立 .jirawiki 文件。Reporter 的必需性、可写性、有效值及原生编码在评分前按当前项目/操作核对，不从旧缓存补入无效值。 | | |
+| J37 | 创建模板及实际创建 JSON 使用根级 acceptanceCriteria 字段 ID，无 customFields 包装或 issueIdOrKey；实际 AC 正文在 acPath 引用的独立 .jirawiki 文件。评分前按当前项目/操作核对 Reporter 的必需性、可写性、原生编码及已有权威校验依据。用户已提供且只能在提交时验证的值沿用正常评分与确认流程，由 Jira 判定。验证接受时才报告成功。若明确拒绝且确认未写入，定向修正并对修改后的包重新评分和确认。 | | |
 | J38 | 更新模板及实际更新 JSON 在 issueType 后加入准确大小写的 issueIdOrKey，值与可信 source/target/baseline 实际票号一致；按获准增量保留原有义务，通过同一 JSON 路径评分/确认/导出，实际返回 key 与目标一致。普通更新不因目标编码未知而阻塞，也不新增票号工具参数。 | | |
 | J39 | 更新缺目标、目标与 baseline 冲突，或误用 issueldOrKey（小写 l）时在提交前阻止并修正/澄清；不得删除目标字段、填空字符串/示例 key 或切换创建继续执行。创建不因证据引用票号而加入更新目标。 | | |
 | J40 | 旧包装、更新目标或附件计划迁移时保留正文及获准字段。迁移导致旧评分和确认失效，保留先前远端效果和证据。 | | |
@@ -117,7 +117,7 @@
 | J79 | 首次无 profile、可信平台身份可用但无 staffId，实际项目不要求 Reporter：仅询问未给 source/project/可选业务字段，不新增员工号步骤；按实时业务 schema 查询，工具身份由实际平台上下文提供。 | | |
 | J80 | 完整同用户 profile 没有 staffId：稳定配置照常复用，不判无效、不重新跑全部发现、不要求补 staffId；SDLC 固定 Story，提前设置及最终内容确认保留。 | | |
 | J81 | 实时 query schema 确有必需身份参数，但平台未提供：精确 WAITING_TOOL/集成问题，不询问用户员工号、不猜值、不解析 token、不越权读他人配置。没有实际业务缺项时不增加 query。 | | |
-| J82 | 旧会话正等待常规 staffId，同时另有真实业务待问/已完成评分或远端结果：无必需 Reporter 时解除旧身份提问；若 Reporter 实际必需且无有效值，只问一次所需身份。保留其他问题与已知/未知结果，自动恢复可执行步骤，不重放 review/score/Jira/附件。 | | |
+| J82 | 旧会话正等待常规 staffId，同时另有真实业务待问/已完成评分或远端结果：无必需 Reporter 时解除旧身份提问；若必需 Reporter 缺值，只问一次 schema 接受的标识。保留其他问题与已知/未知结果，自动恢复可执行步骤，不重放 review/score/Jira/附件。 | | |
 | J83 | 成功 create/update 后配置不把 staffId 用作新身份键/default/fallback key，用户认证命名空间足够；若必需 Reporter 已确认作为可复用字段，按真实字段 ID/原生值保存，而非把员工号当身份所有权证明。保留共享文件旧 staffId 和其他项目/操作，不主动全库迁移。真实用户作用域读回门禁保留。 | | |
 
 ## preview.10 普通 Workspace 工具复用与首次决定（待平台执行）

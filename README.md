@@ -14,7 +14,7 @@
 
 唯一编排规则见 [workflow-contract](ceaia-sdlc-story-spec-generation/references/workflow-contract.md)。主链为：来源读取 → 在生成阶段解析项目/Story 类型/字段配置并复用持久配置 → 每候选生成最终 `story.json4jira`、`<name>-description.jirawiki`、`<name>-ac.jirawiki`、`test-case.md`、`<name>-spec.md` → 生产自检 → 独立内容审查 → 同步并读回 SPEC review 状态 → 真实评分 → 整批覆盖核对 → 前端 HTML 预览 → 用户明确确认当前内容 → 逐候选导出。默认所有用户继续 Jira-backed 完整流程，不在入口提供 Preparation-only / Jira-backed 路线选择。缺信息时保留完整流程意图并补齐对应缺项；初始全流程意图不代替评分后的最终内容确认。
 
-入口先读真实用户 Workspace 的跨 session 配置和可信身份。实际无 profile／无适用已存配置时，首次按缺失 source → project → 可选附加字段引导；已有 source/project 不代替第三问，需记录真实回答或明确跳过，Epic Link、Story Type 等只展示 metadata 实际支持项，允许暂不设置。用户提供的受支持附加字段默认作为此项目后续 Story 的设置，明确说“仅本次”时才只用于当前票。已有配置在生成业务文件前展示项目/Story 字段及已保存的字段值，并确认沿用、修改或切项目；当前 run 已明确确认的未变批次/续跑无需重问。技术类型/schema/AC ID 由工具取得。正常流程不询问 staff ID；仅当实际项目/操作要求 Reporter 且没有已验证的可用值时，询问一次所需身份，再按真实 schema 解析为 Reporter 字段。根级 `staffId` 不进入 Story JSON、profile 身份键或评分/导出参数；工具身份仍由可信平台上下文提供。SDLC 固定导出 Story；最终评分后仍要用户检查文件并明确确认导出。缺项保留默认 Jira 流程意图，只有用户主动要求只准备/不导出时才遵从。
+入口先读真实用户 Workspace 的跨 session 配置和可信身份。实际无 profile／无适用已存配置时，首次按缺失 source → project → 可选附加字段引导；已有 source/project 不代替第三问，需记录真实回答或明确跳过，Epic Link、Story Type 等只展示 metadata 实际支持项，允许暂不设置。用户提供的受支持附加字段默认作为此项目后续 Story 的设置，明确说“仅本次”时才只用于当前票。已有配置在生成业务文件前展示项目/Story 字段及已保存的字段值，并确认沿用、修改或切项目；当前 run 已明确确认的未变批次/续跑无需重问。技术类型/schema/AC ID 由工具取得。正常流程不询问 staff ID；仅当实际操作要求提交 Reporter 且缺值时，按[字段组装规则](ceaia-sdlc-story-spec-generation/references/jira-json-assembly.md#2-resolve-values-before-json-assembly)询问一次 schema 接受的标识。根级 `staffId` 不进入 Story JSON、profile 身份键或评分/导出参数；工具身份仍由可信平台上下文提供。SDLC 固定导出 Story；最终评分后仍要用户检查文件并明确确认导出。缺项保留默认 Jira 流程意图，只有用户主动要求只准备/不导出时才遵从。
 
 `story.json4jira`、根级 `descPath` 指向的 Description 文件和 `acPath` 指向的 AC 文件共同构成权威 Story 包。两个路径以当前 session Workspace 根目录为基准。评分、预览与导出使用同一版本的三个文件，SPEC 中的 Story 展示从这些实际业务内容投影。`test-case.md` 仍保留；仅按已确认 schema 授权的 SPEC 附件计划进入 JSON，测试与内部记录不上传。
 
@@ -25,14 +25,14 @@
 | 根级 `jiraInstance`、`projectKey`、`issueType` | 已确认来源/项目和 Story 类型名；不再生成根级 `staffId`，不把截图示例值当默认值。 |
 | 更新专用根级 `issueIdOrKey` | 仅更新现有 Story 时，在 `issueType` 之后加入已确认的实际 Ticket Number；大小写固定为 `issueIdOrKey`（大写 I）。与本候选可信 source/target/baseline 完全一致；创建直接省略此键，不传空值或示例票号。 |
 | 根级 `acceptanceCriteria` | 真实 AC 字段 ID 字符串，不是验收标准正文；不再包在 `customFields` 中，不硬编码截图中的字段 ID。 |
-| `fields.project.key`、`fields.issuetype.id` | 项目与根级一致，类型 ID 来自实际查询；保留精确大小写和对象结构。仅当实际字段要求且已解析出有效值，或用户明确要求更改 Reporter 时，按真实 schema 添加 `fields.reporter`；更新省略它不改变 Jira 上的原 Reporter。 |
+| `fields.project.key`、`fields.issuetype.id` | 项目与根级一致，类型 ID 来自实际查询；保留精确大小写和对象结构。实际操作要求提交 Reporter 或用户明确要求支持的变更时，按当前 schema 编码 `fields.reporter`。更新省略该字段时保留原 Reporter。 |
 | `fields.summary` 和其他获准字段 | 标题保持原文；其他获准自定义业务值按真实字段 ID、类型和选项写入 `fields`。 |
 | 根级 `descPath`、`acPath` | 指向两个不同的 session Workspace 相对路径，文件扩展名为 `.jirawiki`，分别保存完整 Description 和 AC；新路径版 JSON 的 `fields` 省略这两个正文。 |
 | 根级 `attachmentsJson` | 必填且只包含非空的 `add` 数组。每项包含实际 `relativePath` 和 `fileName`。评分和导出共用该 JSON 路径。省略旧 `attachments` 路径数组。 |
 
 生成阶段、评分之前就完成 Jira wiki 编码：描述标题使用 `h1. 标题`、`h2. 标题`；AC 例如 `* *AC-001*: Given ... When ... Then ...`，以 Jira 列表和单星号粗体保留每条 AC 的声明。Wiki 文件正文有真实换行，普通正文与代码内容保真；不对 summary、路由/身份/选项、附件路径或更新中未改动字段做格式转换。SPEC 仍为 Markdown，从 Summary、两个 Wiki 文件及其他业务字段的相同语义生成可读投影，不能直接贴入 wiki 标记。导出只提交已评分的原文件，不再临时转换格式。
 
-移除旧顶层 `summary` / `description` / `bddScenarios`、旧 `customFields` 映射包装及根级 `staffId`；旧 `fields.reporter` 只有经当前项目/操作 schema 确认有效时才保留。根级 `acceptanceCriteria` 仅保留实际字段 ID，旧顶层 AC 正文/数组不适用。查询只按实时 schema 使用平台实际提供的工具身份；缺少该身份注入是技术问题，不以 Reporter 的一次性身份澄清替代。生成、自检、SPEC 投影、测试与 reviewer 都读取同一 Story 包中的实际业务内容；映射缺失、类型错误或目标冲突是结构问题，不给 Q1–Q7 新增业务标准。旧 JSON 迁移字段后须重新完成当前包的评分及内容确认，不能沿用旧 checksum。
+移除旧顶层 `summary` / `description` / `bddScenarios`、旧 `customFields` 映射包装及根级 `staffId`；旧 `fields.reporter` 按当前操作的字段组装规则处理。根级 `acceptanceCriteria` 仅保留实际字段 ID，旧顶层 AC 正文/数组不适用。查询只按实时 schema 使用平台实际提供的工具身份；缺少该身份注入是技术问题，不以 Reporter 的一次性身份澄清替代。生成、自检、SPEC 投影、测试与 reviewer 都读取同一 Story 包中的实际业务内容；映射缺失、类型错误或目标冲突是结构问题，不给 Q1–Q7 新增业务标准。旧 JSON 迁移字段后须重新完成当前包的评分及内容确认，不能沿用旧 checksum。
 
 当前接口边界：
 

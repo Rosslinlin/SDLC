@@ -87,7 +87,7 @@ Confluence URL 读取支持当前来源规则列出的站点：`wpb-confluence.s
 
 requiredness、可写操作、权限和默认值必须保留原操作证据范围。create metadata 不证明 edit 权限，create 默认值不能覆盖现有票。持久配置不能代替原票 Description、AC、附件读取，也不能选择更新目标。读取 metadata 时使用真实返回的字段描述；若是 `result.fields.values[]` 则读取其中描述，完整性由真实契约或已结束分页证明，不能编造分页参数。
 
-在生成与评分前解决全部必需值。更新先以批准的 delta 限制变更，再依次采用本次明确批准值、实际 baseline/未改字段省略、适用已确认默认或真实 Jira 默认、直接证据支持的合法选项。只对仍缺的必需业务事实提问，使用工具返回的真实选项；未知可选值省略，不编造 ID、选项或占位值。
+在生成与评分前解决全部必需值。更新先以批准的 delta 限制变更，再依次采用本次明确批准值、实际 baseline/未改字段省略、适用已确认默认或真实 Jira 默认、直接证据支持的合法选项。只对仍缺的必需业务事实提问，使用工具返回的真实选项；未知可选值省略，不编造 ID、选项或占位值。用户已提供的值符合字段编码，且其存在性或资格只能在 Jira 提交时验证的，照常完成审查、评分和确认，由 Jira 在提交时验证。
 
 创建时明确 Epic/no-Epic；第三问选“暂不设置”且未另选 Epic 即为本次 no-Epic，不再问同题，也不擦除已选关系。新提供的 Epic 使用受支持的 `getJiraInfos` 证据验证一次，已适用确认过的 Epic 不重复读取。Epic/Parent 和其他关系只放在实际 JSON/后端 schema 支持的位置及表示法，不从旧工具参数猜 wrapper。
 
@@ -112,7 +112,7 @@ requiredness、可写操作、权限和默认值必须保留原操作证据范�
 | `fields[其他实际字段 ID]` | 仅加入批准且对本操作可写的业务值，使用真实类型、选项和编码，不复制未批准 baseline/profile 字段。 |
 | 根级 `attachmentsJson` | 创建和更新均必填，通过非空的 `add` 数组上传已评审的当前 SPEC。每项包含实际 `relativePath` 和 `fileName`。省略旧 `attachments` 路径数组，保留所有原附件。 |
 
-创建和更新均不生成根级 `staffId`、根级 `summary/description/bddScenarios` 或 `customFields` 包装。`fields.reporter` 仅在当前项目/操作 schema 要求且有已验证值，或用户明确要求修改时，以实际支持的原生表示加入；更新省略它不表示清空远端值。正常流程不收集 staffId；必需 Reporter 缺值时仅问一次所需身份，不能把它用于 profile 身份键、根级 Story、评分或导出参数。工具认证身份由可信平台上下文处理。BDD 细节放在真实 AC 正文中，不维护独立 BDD 对象。
+创建和更新均不生成根级 `staffId`、根级 `summary/description/bddScenarios` 或 `customFields` 包装。`fields.reporter` 按当前字段编码加入，适用于操作要求提交该值或用户明确要求支持的变更。更新省略该字段时保留远端值。正常流程不收集 staffId；必需 Reporter 缺值时仅问一次所需身份，不能把它用于 profile 身份键、根级 Story、评分或导出参数。工具认证身份由可信平台上下文处理。BDD 细节放在真实 AC 正文中，不维护独立 BDD 对象。
 
 先确认实际 AC 字段 ID，写入根级 acceptanceCriteria；descPath/acPath 分别引用两个不同的实际 Wiki 文件，新路径版 fields 省略 Description 和 AC 正文。不得硬编码截图 ID，不能把映射 ID 当 AC 文本/数量，不能从旧根级 AC 数组静默兜底。映射缺失、Wiki 路径缺失或不可读、正文为空或类型错误，均回到生产/组装阶段处理。
 
@@ -316,7 +316,7 @@ Story 的标题、描述、AC、范围或其他业务内容改变，自动同步
 
 状态使用 IN_PROGRESS、READY、WAITING_USER、WAITING_TOOL、STOPPED、COMPLETE。未知值用 null/pending，不把模板示例写成成功。`specArtifacts.uploaded` 只是计划上传标志，真正远端结果放 writeResults。COMPLETE 可以描述同步提交已确认、异步 Jira 分数仍 pending，这个区别保留在内部状态；最终回复无需另列异步技术状态，同步必需结果未知仍不能被 COMPLETE 掩盖。
 
-续跑先读取最新实际文件和编号记录，检查绑定后才复用已完成门禁，不因新会话重置修复计数、忽略 pending 或把未知写入变未开始。确定未变且有完整读回时复用；本地计数不是远端锁或数据库证据。旧流程遗留的常规 staffId 待答问题在无必需 Reporter 时撤销；确实必需且无已验证值时只问一次 Reporter 所需身份，再按真实上下文恢复。保留其他业务待问、修复计数和所有已知/未知远端结果。工具身份注入仍有实际缺口时记技术等待，不能用 Reporter 的回答代替。
+续跑先读取最新实际文件和编号记录，检查绑定后才复用已完成门禁，不因新会话重置修复计数、忽略 pending 或把未知写入变未开始。确定未变且有完整读回时复用；本地计数不是远端锁或数据库证据。旧流程遗留的常规 staffId 待答问题在无必需 Reporter 时撤销；确实必需且缺值时只问一次 schema 接受的 Reporter 标识，再按真实上下文恢复。保留其他业务待问、修复计数和所有已知/未知远端结果。工具身份注入仍有实际缺口时记技术等待，不能用 Reporter 的回答代替。
 
 创建和更新只要真实 issue 成功，就必须先完成或明确报告配置保存结果，再返回/停止下一票；“停止写入”仅指后续 Jira 提交，不能跳过 profile 收尾。配置保存为：fresh-read 真实用户 Workspace 的 `ceaia-sdlc-jira/profiles.json` → 合并有意义的已验证配置 → 用户作用域写入 → 同一用户作用域读回，核对目标条目及其他条目保留。附件、关联、队列、异步失败不阻止独立配置保存，也不因配置保存变为成功；issue 失败/未知不能记录新成功。没有完整快照时只存已验证 source/project/type 等有用事实并标 metadata.complete=false，不猜 schema，不存空模板或只存 lastSuccess。
 
