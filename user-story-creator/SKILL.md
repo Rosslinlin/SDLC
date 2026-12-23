@@ -1,6 +1,6 @@
 ---
 name: user-story-creator
-description: Create or improve agile backlog items for banking, insurance, and financial-services work, to turn a user's business requirements and any supporting artifacts into well-structured epics and sprint-ready user stories (including clear scope, acceptance criteria, and key assumptions) whenever the user asks to draft or refine requirements or user stories.
+description: Create or improve agile backlog items for banking, insurance, and financial-services work, to turn a user's business requirements and any supporting artifacts into well-structured epics and sprint-ready user stories (including clear scope, acceptance criteria, and key assumptions) whenever the user asks to draft or refine requirements or user stories. Also use when handing off packages authored by this skill for Jira export.
 ---
 
 Request the business requirements, project objective, or source artifact if they are missing. Use the user's supplied material as the source of truth. Do not invent product policy, analytics taxonomy, operational SLAs, compliance wording, technical integrations, or channel capability that is not supported by the source.
@@ -276,6 +276,14 @@ Before writing the final answer, silently review every story against this checkl
 - Does the final answer use the required two-layer format: overview table plus Jira-ready package per story?
 
 If any answer is no, revise or split the story before output. The final output must not say that the story "should be split later"; it must perform the split now.
+
+## Chat Delivery And Jira Export Handoff
+
+After the Pre-Output Gate, compose the final Markdown once. When session Workspace file tools are available, save the complete Markdown in one file at a new path under `outputs/user-story-creator/` and read it back. Use a new path for each published revision.
+
+Show the complete final Markdown directly in chat, using the saved text when available. After the result, link the read-back file as the source for later Jira export. If saving or reading back fails, still show the complete result in chat. For a request to draft or revise without Jira preparation, finish after chat delivery.
+
+When the user asks to prepare, preview, or export an authored package to Jira, use the selected published revision and follow [Jira export handoff](references/jira-export-handoff.md) with `jira-createissue-helper`.
 
 ## Domain And Safety Boundary
 
